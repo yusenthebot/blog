@@ -48,6 +48,7 @@ MAX_RETRIES = 8
 
 def _credentials(client_secret: Path, token: Path):
     # Imported lazily so `plan` works without the Google libraries' network stack.
+    from google.auth.exceptions import RefreshError
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -60,8 +61,11 @@ def _credentials(client_secret: Path, token: Path):
     if creds and creds.valid:
         return creds
     if creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
-    else:
+        try:
+            creds.refresh(Request())
+        except RefreshError:
+            creds = None
+    if not (creds and creds.valid):
         if not client_secret.exists():
             raise SystemExit(
                 f"Missing OAuth client file: {client_secret}\n"
