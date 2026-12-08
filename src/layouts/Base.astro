@@ -11,12 +11,25 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   type?: "website" | "article";
   current?: "posts" | "about";
 }
 
-const { title, description = SITE.description, image, type = "website", current } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  type = "website",
+  current,
+} = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const socialTitle = title ?? SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 ---
@@ -33,12 +46,20 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href={withBase("/rss.xml")} />
     <link rel="preload" href={pixelFont} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {ogImage && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <script is:inline define:vars={{ blogIndex: withBase("/") }}>
       let episodeLink;
 

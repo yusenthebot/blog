@@ -55,7 +55,15 @@ const originalImages = Object.fromEntries(Object.entries(imageFiles)
   .map(([path, url]) => [path.slice(postImagePrefix.length), url]));
 ---
 
-<Base title={data.title} description={data.description} image={og.src} type="article">
+<Base
+  title={data.title}
+  description={data.description}
+  image={og.src}
+  imageAlt={data.coverAlt}
+  imageWidth={typeof og.attributes.width === "number" ? og.attributes.width : undefined}
+  imageHeight={typeof og.attributes.height === "number" ? og.attributes.height : undefined}
+  type="article"
+>
   <article class="article">
     <header class="article-head">
       <div class="crumbs">
@@ -116,7 +124,7 @@ const originalImages = Object.fromEntries(Object.entries(imageFiles)
           ></div>
           <span aria-hidden="true">00%</span>
         </div>
-        <ArticleShare title={data.title} placement="rail" />
+        <ArticleShare title={data.title} description={data.description} placement="rail" />
       </div>
     </div>
 
@@ -157,7 +165,7 @@ const originalImages = Object.fromEntries(Object.entries(imageFiles)
       </section>
     )}
 
-    <ArticleShare title={data.title} placement="footer" />
+    <ArticleShare title={data.title} description={data.description} placement="footer" />
     <nav class="pager" aria-label="按时间继续阅读">
       {
         older && (
