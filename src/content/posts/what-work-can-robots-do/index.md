@@ -5,7 +5,7 @@ date: 2026-12-10
 series: notes
 tags: [机器人, 具身智能, Anthropic, 自动化, 劳动力市场, 灵巧操作]
 cover: ./cover.jpg
-coverAlt: Anthropic 机器人暴露度评估流程、能力与成本对比及落地瓶颈框图
+coverAlt: 基于 Zeno Design 排印体系绘制的 Anthropic 机器人能力暴露度、落地阻碍与成本对比综合统计图
 platforms: []
 links:
   - label: "Legate-Yang and Massenkoff (2026). What work can robots do? (Anthropic Research)."
@@ -64,7 +64,7 @@ Anthropic 在 2026 年 9 月 30 日发布了一份 44 页的研究报告[《What
 作者用 50 年历史数据检验了这一前提：按 1977 年以来各时期的机器人能力为历史职业重新打分，在控制行业趋势等混杂变量后，历史上暴露度越高的职业在随后数十年工资与就业降幅越大。
 现实部署亦呈现同样路径：人形机器人目前仍优先在汽车工厂与物流仓库等结构化场所测试，Counterpoint Research 2026 年的统计显示多数人形出货仍用于表演与数据采集。
 
-![Anthropic 机器人暴露度评估流程、能力与成本对比及落地瓶颈框图](./fig-exposure-cost.png "Anthropic 报告的暴露度评估流程、能力与成本对比及落地阻碍概览。")
+![Anthropic 机器人能力与环境分级、落地阻碍及典型职业年化成本对比综合统计图](./fig-exposure-cost.png "Anthropic 报告的能力分布、落地阻碍与典型职业成本综合统计图。")
 
 ### 物理任务筛选与机器人的边界
 
