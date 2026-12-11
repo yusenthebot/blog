@@ -76,10 +76,7 @@ links:
     note: FAIL-Detect / arXiv
   - label: "Ye and Song (2026). Designing Robot-Use Agents (Waddle Labs at YC Paper Club)."
     url: https://www.youtube.com/watch?v=JPt21ArQ8Ec&t=1117s
-    note: YC Paper Club 分享录像，文中三张图借鉴其骨架并结合我们的实践重构
-  - label: "Robocurve (2026). Real-world evaluations of physical AI."
-    url: https://robocurve.org/
-    note: RoboDojo-RC 实机榜单与成本、时间统计
+    note: YC Paper Club 分享录像，提供 Rollout Context 与预测编码 OOD 案例参考
   - label: "Yusen (2026). Agentic Robot 之后，具身的下半场."
     url: https://yusenthebot.github.io/blog/posts/agentic-robot-next-half/
     note: 作者前序文章，讨论 System 2/1 演进、Runtime 工程与真机 RSI
@@ -88,10 +85,9 @@ links:
 回到 2026 年年初的时候，具身智能行业里融资最疯狂的两条线，一个是视觉-语言-动作模型（Vision-Language-Action，VLA）主导公司的最后一波热潮，另一个则是各种世界模型（World Model）和世界动作模型（World Action Model，WAM）。
 那会儿无论团队原本做什么，几乎都在往世界模型和 WAM 上面靠，特别疯狂，根本几乎完全没有人在碰 Agentic Robot，或者说机器人使用智能体（Robot-Use Agent，RUA）。
 
-我从 2025 年底、2026 年初就开始做分层的 Agentic Robot 系统。
-最近又把 Waddle Labs 的 Hanming Ye 和 Yiding（Vincent）Song 在 [YC Paper Club 的分享](https://www.youtube.com/watch?v=JPt21ArQ8Ec&t=1117s) 完整拆解了一遍，发现他们从今年 1 月一路试错到现在，和我们团队踩过的坑、撞上的墙几乎一模一样。
-在 [Robocurve](https://robocurve.org/) 的实机评测 RoboDojo-RC Tier 1 上，Waddle-1 靠一组大语言模型（Large Language Model，LLM）调用低层策略，在 120 次实机尝试里跑出了 81.4% 的平均分（代价也很诚实，公开数据约 \$2.46 一次、平均耗时 7.4 分钟）。
-站到年底回头看，这一年为什么会从“没人碰 Agentic Robot”一路反转到今天 RUA 突然爆火，把我自己走过的时间线、Waddle Labs 的复盘以及这一年冒出来的代表性工作串在一起，整件事就会非常清楚。
+我从 2025 年底、2026 年初就开始做分层的 Agentic Robot 系统，一路经历了规则拼接、细粒度技能库、运行时 Skill Graph、后训练小模型调研，直到最近结合上下文学习（In-Context Learning，ICL）与 RUA 后训练重新梳理整套架构。
+站到年底回头看，这一年之所以会从“没人碰 Agentic Robot”一路反转到今天 RUA 突然爆火，背后是旧范式撞墙、通用模型跨过两个能力分水岭，以及开源小模型后训练把延迟压下来的共同结果。
+把我自己走过的实战时间线和这一年最关键的代表性工作串在一起，整件事就会非常清楚。
 
 ![yusenthebot 的 2026 年 Agentic Robot 一线实战演进路径矩阵](./fig-roadmap.png "yusenthebot 的 2026 年 Agentic Robot 演进路径矩阵。")
 
@@ -101,8 +97,7 @@ links:
 我们能做的办法，就是把任务拆碎，做很多颗粒度非常细的小模型和原子动作，然后让视觉语言模型（Vision-Language Model，VLM）配合规则调度器去调用、去拼接。
 这套东西做出来基本全靠规则硬粘，非常脆弱，现场物体稍微偏一点、光照变一点，整条链就断了。
 
-Waddle Labs 1 月起步时碰到的也是同一批墙。
-他们在分享里复盘了年初试过的三条线：第一条是让 Agent 像自动化科研一样写机器学习代码去训练 VLA，结果实机根本没法自己采数据，评估和场景重置（reset）全得靠人，闭环根本转不起来；第二条是让 LLM 写状态机和流程图交给机器人跑，运行时一遇变化就脆断；第三条是给抓取、导航这类基础原语让多个 Agent 在宿舍里协作，有成功也有失败，远谈不上稳定。
+其实年初不少在试大语言模型（Large Language Model，LLM）控机的团队，踩的都是同一批坑：第一条路是让 Agent 像自动化科研一样写机器学习代码去训练 VLA，结果实机根本没法自己采数据，评估和场景重置（reset）全得靠人，闭环根本转不起来；第二条路是让 LLM 写状态机和流程图交给机器人跑，运行时一遇变化就脆断；第三条路是给抓取、导航这类基础原语让多个 Agent 协作，零散场景能跑通几次，整体远谈不上稳定。
 顺带提一句，后来学术界专门去补了第一条线的坑：[CaP-X（Fu et al., 2026）](https://arxiv.org/abs/2603.22435)用 12 个前沿模型实测出 Code-as-Policies 的表现高度依赖人工脚手架，并给出测试时计算扩展（CaP-Agent0）和可验证奖励强化学习（CaP-RL）；紧接着 [ENPIRE（Xiao et al., 2026）](https://arxiv.org/abs/2606.19980)在真机上硬生生补齐了自动复位与结果验证闭环，让编码智能体在机器人集群上自己迭代策略，把整理插针盒、系扎带这类灵巧任务的成功率刷到了 99%。
 
 对我们自己的在线执行系统来说，第一个真正意义上的分水岭，是 2026 年 2 月 **Opus 4.6** 出来之后。
@@ -138,14 +133,12 @@ $$
 
 ![运行时 Skill Graph 与传统原语和 VLA 之间的接口断口，以及 Skill 粒度两难曲线](./fig-skill-granularity.png "运行时 Skill Graph 接口断口与 Skill 粒度权衡（示意）。")
 
-看 Waddle Labs 的复盘会发现，他们在 3 到 4 月几乎撞上了同一堵墙。
-他们当时搭了一套 `Primitives -> Skills -> Program` 的三层架构，想通过带前置条件与预期效果的 Python Skill 库来摊销推理成本、顺便定位失败（比如先在翻包装袋任务里写出翻转技能，再复用到折毛巾和折衣服）。
-可他们很快发现 **Skill 的粒度根本没法选**：
+而且只要走显式代码 Skill 库这条路（无论是按 `Primitives -> Skills -> Program` 组织，还是做成图结构），行业里几乎所有团队都会很快撞上 **Skill 粒度困境**：
 - 如果 Skill 切得很简单，Coding Agent 现场重写一遍同样很快，根本省不下多少推理开销。
 - 如果 Skill 做得很复杂、把细节写死，就严重依赖旧场景的物体几何和动作顺序，换个环境根本套不上去。
-- 等 Skill 库越攒越臃肿，团队不得不在 prompt 里塞进极长的附录，专门教 Agent 怎么查、怎么用、怎么新增 Skill。
+- 等 Skill 库越攒越臃肿，就不得不在 prompt 里塞进极长的附录，专门教 Agent 怎么查、怎么用、怎么新增 Skill。
 
-他们跟同期做探索型 Skill 库的两篇论文作者聊过，发现大家碰到的完全是同一个坑。
+同期两篇做探索型 Skill 库的代表工作也印证了这套共性。
 一篇是 [Playful Agentic Robot Learning（Zhang et al., 2026）](https://arxiv.org/abs/2606.19419)，让多智能体团队（RATs）在没有任务指令的 play-time 自己出题练习、沉淀代码技能库，测试时在 LIBERO-PRO 和 MolmoSpaces 上分别比 CaP-Agent0 提升了 20.6 和 17.0 个百分点；另一篇是 [ASPIRE（Lu et al., 2026）](https://arxiv.org/abs/2607.00272)，把多模态执行轨迹接回编码智能体做进化式调试与技能积累，搭配 Claude Opus 5.5 在 80 项 LIBERO-Pro 任务上跑出了 99% 的平均成功率，在未见长程任务上把零样本成功率从 4% 提到 31%。
 这些工作证明技能沉淀有效，但只要走“预先写死成显式代码库”的路，库一大起来维护成本和跨场景脆断就躲不掉。
 
@@ -190,8 +183,8 @@ Astra 非常非常大的一个缺点，就是它非常非常非常慢。
 
 ### 从死脚本转向 In-Context Learning（Rollout Context）
 
-Waddle Labs 跳出 Skill 粒度困境的做法很干净：不再逼着 Agent 把经验提前总结成写死的 Python 脚本，而是直接把之前试错并成功的原始轨迹（rollout trace）丢进下一个 Agent 的上下文窗口里。
-他们演示过一个例子：仿真机械臂想抓靠在托盘边缘的圆柱，折腾半天找到“先倾斜夹爪、再从侧面夹住”的办法；把这条原始 rollout 直接塞给另一个 Agent 后，它在仿真变体里马上复用了侧夹策略，搬到真机抓蓝笔时也主动倾斜夹爪去侧夹（虽然那次没夹起来，但策略迁移意图非常明显）。
+跳出 Skill 粒度困境的一条新思路非常干净：不再逼着 Agent 把经验提前总结成写死的 Python 脚本，而是直接把之前试错并成功的原始轨迹（rollout trace）丢进下一个 Agent 的上下文窗口里。
+比如 [Waddle Labs 在 YC Paper Club 分享](https://www.youtube.com/watch?v=JPt21ArQ8Ec&t=1117s) 里展示过一个很直观的案例：仿真机械臂想抓靠在托盘边缘的圆柱，折腾半天找到“先倾斜夹爪、再从侧面夹住”的办法；把这条原始 rollout 直接塞给另一个 Agent 后，它在仿真变体里马上复用了侧夹策略，搬到真机抓蓝笔时也主动倾斜夹爪去侧夹（虽然那次没夹起来，但策略迁移意图非常明显）。
 
 这样做高明的地方在于，**不用在写脚本的时候提前猜该固化到哪一层抽象**，而是把决定权推迟到运行时，让 Agent 根据当前现场自己决定是抄那段代码、抄局部动作，还是只借用“贴边就换角度接近”这条高层思路。
 参考 [Recursive Language Models（Zhang et al., 2025）](https://arxiv.org/abs/2512.24601)的思路，接下来真正的开放问题变成了上下文库 $\mathcal{C}_t$ 怎么检索：靠向量检索、靠独立检索 Agent，还是让执行任务的机器人 Agent 自己去翻库。
@@ -216,30 +209,30 @@ $$
 
 ### 泛化与速度曲线：蒸馏、推高前沿与轻量 OOD 升级
 
-Waddle Labs 用一张“泛化-速度”曲线总结过四种执行形态：`LLMs / VLAs`、`VLM Code as Policy`、`Specialist Policies` 和 `Deterministic Code`。
-按他们的话说，最有意思的在于沿曲线双向移动：向下靠 **Distillation（蒸馏）** 提速，向上靠 **Escalation（升级）** 兜底。
-但结合今年底的新进展，我在这张重构图里额外加了第三条核心箭头：**开源小模型后训练（PEAR / Fast-RUA / FlashRUA）正在把整条前沿曲线直接往右上方推**，在保持高泛化的同时把延迟打进亚秒级。
+如果把现有的各类机器人执行形态画在一张“泛化-速度”平面上，从左上到右下依次是：`LLMs / VLAs`、`VLM Code as Policy`、`Specialist Policies` 和 `Deterministic Code`。
+真正有价值的系统不在于死守曲线上的某一点，而在于沿曲线灵活切换：常规高频任务向下靠 **Distillation（蒸馏）** 提速，遇到分布外异常向上靠 **Escalation（升级）** 兜底。
+结合今年底的新进展，我在这张重构图里额外画出了第三条核心箭头：**开源小模型后训练（PEAR / Fast-RUA / FlashRUA）正在把整条前沿曲线直接往右上方推**，在保持高泛化的同时把延迟打进亚秒级。
 
 ![重构版泛化与速度权衡曲线，包含小模型后训练推高前沿、向下蒸馏提速与向上 OOD 升级，右侧为预测编码告警与热交接机制](./fig-generalization-speed.png "重构版泛化-速度演化路径与轻量 OOD 热交接（示意）。")
 
-向下蒸馏这边，无论是 Waddle Labs 夏天在实机上让 Agent 自练习采乐高积木轨迹去训 [ACT（Zhao et al., 2023）](https://arxiv.org/abs/2304.13705)快策略，还是 [FastOPD（Oh et al., 2026）](https://arxiv.org/abs/2610.02832)用流映射在策略蒸馏把 VLA 压到 2 步推理（LIBERO 上保留 $\pi_{0.5}$ 约 84% 表现、推理延迟降低 78.1%，并把 MolmoAct2 蒸馏小策略部署到了真机），本质都是在最小化快策略 $\pi_\phi$ 拟合智能体或教师轨迹库 $\mathcal{D}_{\mathrm{agent}}$ 的动作块损失：
+向下蒸馏这边，无论是让 Agent 实机自练习采轨迹去训 [ACT（Zhao et al., 2023）](https://arxiv.org/abs/2304.13705)这类专用快策略，还是 [FastOPD（Oh et al., 2026）](https://arxiv.org/abs/2610.02832)用流映射在策略蒸馏把 VLA 压到 2 步推理（LIBERO 上保留 $\pi_{0.5}$ 约 84% 表现、推理延迟降低 78.1%，并把 MolmoAct2 蒸馏小策略部署到了真机），本质都是在最小化快策略 $\pi_\phi$ 拟合智能体或教师轨迹库 $\mathcal{D}_{\mathrm{agent}}$ 的动作块损失：
 
 $$
 \mathcal{L}_{\mathrm{distill}}(\phi) = \mathbb{E}_{(o_t, q_t, \mathbf{a}_{t:t+h}) \sim \mathcal{D}_{\mathrm{agent}}}\!\left[\ell\!\left(\pi_\phi(o_t, q_t),\, \mathbf{a}_{t:t+h}\right)\right].
 $$
 
 向上升级这边，关键坑在于绝对不能让慢大模型逐帧盯着快策略，否则闭环频率会被最慢的模型锁死。
-Waddle Labs 演示了用预测编码在快策略旁做轻量分布外（Out-of-Distribution，OOD）估计：拿快策略第 $l$ 层时刻 $t$ 的内部特征 $z^{(l)}_t$ 和动作 $a_t$ 预测 $t+k$ 步的特征 $\hat{z}^{(l)}_{t+k}$，等执行到对应时刻再和真实特征做差，跨层平均成惊奇度 $S_t$（按演讲幻灯片归纳）：
+因此需要把轻量分布外（Out-of-Distribution，OOD）检测挂在快策略旁路：除了 [FIPER（Römer et al., 2025）](https://arxiv.org/abs/2510.09459)与 [FAIL-Detect（Xu et al., 2025）](https://arxiv.org/abs/2503.08558)等无需失败数据的运行时失败检测方法，Waddle Labs 等团队也在探索基于预测编码的内部特征误差检测，即拿快策略第 $l$ 层时刻 $t$ 的内部特征 $z^{(l)}_t$ 和动作 $a_t$ 预测 $t+k$ 步的特征 $\hat{z}^{(l)}_{t+k}$，执行到对应时刻再和真实特征做差，跨层平均成惊奇度 $S_t$（示意形式）：
 
 $$
 S_t = \frac{1}{L} \sum_{l=1}^{L} \left\| \hat{z}^{(l)}_{t+k}\!\left(z^{(l)}_t, a_t\right) - z^{(l)}_{t+k} \right\|_2, \qquad \mathrm{Alarm}_t = \mathbb{I}\!\left[S_t > \tau\right].
 $$
 
-一旦 $S_t$ 越过阈值 $\tau$ 触发 Alarm（学术界同类工作还有 [FIPER（Römer et al., 2025）](https://arxiv.org/abs/2510.09459)与 [FAIL-Detect（Xu et al., 2025）](https://arxiv.org/abs/2503.08558)），系统立刻做热交接（Warm Handoff），把控制权交给顶层大模型把状态救回来，再交还给快策略。
+一旦 $S_t$ 越过阈值 $\tau$ 触发 Alarm，系统立刻做热交接（Warm Handoff），把控制权交给顶层大模型把状态救回来，再交还给快策略。
 
 ## 我看好的终局架构：四层合流的完整闭环
 
-Waddle Labs 演讲最后有一句话我很赞同：大家平时只说 software，不会说 agentic software；未来也不会有一个和 VLA、WAM 或经典规划对立的“Agentic Robotics”，只有 Robotics 本身，而 Agent 站在**编排层**，把 VLA、传统控制和专用策略统筹起来。
+回头看行业里一直在争的“Agentic Robotics 会不会取代 VLA、WAM 或经典机器人学”，其实这个问题本身就问偏了：大家平时只说 software，不会说 agentic software；未来也不会有一个和 VLA 或经典规划对立的“Agentic Robotics”，只有 Robotics 本身，而 Agent 站在**编排层**，把 VLA、传统控制和专用策略统筹起来。
 这也和我前一篇[《Agentic Robot 之后，具身的下半场》](https://yusenthebot.github.io/blog/posts/agentic-robot-next-half/)里的判断完全对得上：模型层能接过去的职责就让它接过去，真正能跑进真实物理世界、长期不出事的，一定是一套完整协同的工程系统。
 
 从我自己的角度看，下面这套四层合流的系统最有前景、最有未来：
@@ -255,7 +248,7 @@ Waddle Labs 演讲最后有一句话我很赞同：大家平时只说 software�
 
 | 代表工作 | 层级与核心做法 | 评测环境 | 公开实测结果与条件 |
 | --- | --- | --- | --- |
-| Waddle-1 ([Robocurve](https://robocurve.org/)) | 多 LLM 编排底层策略 | 真机 RoboDojo-RC | 120 次均分 81.4%；约 \$2.46/次、7.4 分钟/次 |
+| [RynnBrain 1.1 (2026)](https://arxiv.org/abs/2607.17977) | 2B/9B/122B 物理与 3D 后训练 | 空间基准与真机多本体 | 2B/9B 引入原生 3D 与接触点；VLA 部署至 Unitree G1、Astribot-S1 等 |
 | GPT-6 Astra ([Astranomy](https://research.nvidia.com/labs/srl/projects/astranomy/index.html)) | Direct 与 Hybrid 策略 | 仿真 RoboDojo / RoboLab | 双臂 Hybrid 48% 对 Direct 26%（改 14.4% 步）；单臂 Direct 49/50 对 46/50 |
 | [ENPIRE (2026)](https://arxiv.org/abs/2606.19980) | 自动复位与验证闭环 | 真机单机与集群 | 编码智能体自主迭代，插针盒、系扎带等达 99% |
 | [ASPIRE (2026)](https://arxiv.org/abs/2607.00272) | 轨迹诊断 + 进化 Skill 库 | LIBERO-Pro / 真机 | 配 Opus 5.5 80 项达 99%；未见长程 31% 对基线 4% |
