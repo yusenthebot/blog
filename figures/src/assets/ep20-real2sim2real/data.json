@@ -1,0 +1,279 @@
+{
+  "probe_mm": [
+    32.76110851223833,
+    4.791813684717031
+  ],
+  "edges_mm": [
+    4.0,
+    5.5,
+    7.0,
+    8.5,
+    10.0,
+    11.5,
+    13.0,
+    14.5,
+    16.0,
+    17.5,
+    19.0,
+    20.5,
+    22.0,
+    23.5,
+    25.0,
+    26.5,
+    28.0,
+    29.5,
+    31.0,
+    32.5,
+    34.0
+  ],
+  "policy": [
+    9.4,
+    8.5,
+    7.6,
+    6.7,
+    6.1,
+    5.5,
+    5.2,
+    4.9,
+    4.6,
+    4.3,
+    4.0,
+    4.0,
+    3.7,
+    3.7,
+    3.4,
+    3.4,
+    3.1,
+    3.1,
+    3.1,
+    3.1,
+    2.8,
+    2.8
+  ],
+  "sweep": [
+    {
+      "force": 1.6,
+      "within_band": 0,
+      "hits": 0,
+      "mean_score": 0.25287,
+      "mean_absolute_error": 0.1344836
+    },
+    {
+      "force": 1.9,
+      "within_band": 0,
+      "hits": 0,
+      "mean_score": 0.29363,
+      "mean_absolute_error": 0.1271471
+    },
+    {
+      "force": 2.2,
+      "within_band": 11,
+      "hits": 0,
+      "mean_score": 0.33907,
+      "mean_absolute_error": 0.1189681
+    },
+    {
+      "force": 2.5,
+      "within_band": 108,
+      "hits": 0,
+      "mean_score": 0.38847,
+      "mean_absolute_error": 0.1100747
+    },
+    {
+      "force": 2.8,
+      "within_band": 341,
+      "hits": 0,
+      "mean_score": 0.4405,
+      "mean_absolute_error": 0.1007096
+    },
+    {
+      "force": 3.1,
+      "within_band": 548,
+      "hits": 0,
+      "mean_score": 0.49107,
+      "mean_absolute_error": 0.0916075
+    },
+    {
+      "force": 3.4,
+      "within_band": 668,
+      "hits": 0,
+      "mean_score": 0.53488,
+      "mean_absolute_error": 0.0837218
+    },
+    {
+      "force": 3.7,
+      "within_band": 664,
+      "hits": 0,
+      "mean_score": 0.57162,
+      "mean_absolute_error": 0.0771078
+    },
+    {
+      "force": 4.0,
+      "within_band": 689,
+      "hits": 7,
+      "mean_score": 0.60069,
+      "mean_absolute_error": 0.0716767
+    },
+    {
+      "force": 4.3,
+      "within_band": 724,
+      "hits": 81,
+      "mean_score": 0.61348,
+      "mean_absolute_error": 0.0672591
+    },
+    {
+      "force": 4.6,
+      "within_band": 743,
+      "hits": 258,
+      "mean_score": 0.60529,
+      "mean_absolute_error": 0.0636783
+    },
+    {
+      "force": 4.7,
+      "within_band": 767,
+      "hits": 333,
+      "mean_score": 0.59946,
+      "mean_absolute_error": 0.0625856
+    },
+    {
+      "force": 4.9,
+      "within_band": 760,
+      "hits": 459,
+      "mean_score": 0.59083,
+      "mean_absolute_error": 0.0605403
+    },
+    {
+      "force": 5.2,
+      "within_band": 773,
+      "hits": 630,
+      "mean_score": 0.57861,
+      "mean_absolute_error": 0.0578553
+    },
+    {
+      "force": 5.5,
+      "within_band": 805,
+      "hits": 817,
+      "mean_score": 0.56048,
+      "mean_absolute_error": 0.0557759
+    },
+    {
+      "force": 5.8,
+      "within_band": 835,
+      "hits": 991,
+      "mean_score": 0.54176,
+      "mean_absolute_error": 0.0541758
+    },
+    {
+      "force": 6.1,
+      "within_band": 875,
+      "hits": 1185,
+      "mean_score": 0.51655,
+      "mean_absolute_error": 0.053172
+    },
+    {
+      "force": 6.4,
+      "within_band": 912,
+      "hits": 1374,
+      "mean_score": 0.48939,
+      "mean_absolute_error": 0.0526623
+    },
+    {
+      "force": 6.7,
+      "within_band": 927,
+      "hits": 1547,
+      "mean_score": 0.46108,
+      "mean_absolute_error": 0.0528173
+    },
+    {
+      "force": 7.0,
+      "within_band": 945,
+      "hits": 1748,
+      "mean_score": 0.42484,
+      "mean_absolute_error": 0.0535989
+    },
+    {
+      "force": 7.3,
+      "within_band": 902,
+      "hits": 1924,
+      "mean_score": 0.38928,
+      "mean_absolute_error": 0.0549716
+    },
+    {
+      "force": 7.6,
+      "within_band": 862,
+      "hits": 2113,
+      "mean_score": 0.34776,
+      "mean_absolute_error": 0.0570473
+    },
+    {
+      "force": 7.9,
+      "within_band": 763,
+      "hits": 2309,
+      "mean_score": 0.30263,
+      "mean_absolute_error": 0.0595717
+    },
+    {
+      "force": 8.2,
+      "within_band": 636,
+      "hits": 2489,
+      "mean_score": 0.25809,
+      "mean_absolute_error": 0.0624461
+    },
+    {
+      "force": 8.5,
+      "within_band": 510,
+      "hits": 2695,
+      "mean_score": 0.20855,
+      "mean_absolute_error": 0.0654803
+    },
+    {
+      "force": 8.8,
+      "within_band": 360,
+      "hits": 2889,
+      "mean_score": 0.16105,
+      "mean_absolute_error": 0.0684878
+    },
+    {
+      "force": 9.1,
+      "within_band": 231,
+      "hits": 3092,
+      "mean_score": 0.11284,
+      "mean_absolute_error": 0.0713674
+    },
+    {
+      "force": 9.4,
+      "within_band": 127,
+      "hits": 3294,
+      "mean_score": 0.06666,
+      "mean_absolute_error": 0.0739098
+    },
+    {
+      "force": 9.7,
+      "within_band": 51,
+      "hits": 3483,
+      "mean_score": 0.02545,
+      "mean_absolute_error": 0.0759292
+    },
+    {
+      "force": 10.0,
+      "within_band": 11,
+      "hits": 3630,
+      "mean_score": -0.00645,
+      "mean_absolute_error": 0.0774711
+    },
+    {
+      "force": 10.3,
+      "within_band": 0,
+      "hits": 3780,
+      "mean_score": -0.03632,
+      "mean_absolute_error": 0.0785646
+    }
+  ],
+  "learned": {
+    "within_band": 4061,
+    "hits": 0,
+    "mean_score": 0.95151,
+    "mean_absolute_error": 0.0087276
+  },
+  "n": 4096
+}
